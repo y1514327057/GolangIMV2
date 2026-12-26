@@ -41,5 +41,5 @@ func run() error {
 	//
 
 	router := buildRouter(db)
-	return router.Run("127.0.0.1:8080")
+	return router.Run("0.0.0.0:8080")
 }
