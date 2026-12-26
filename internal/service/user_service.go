@@ -16,14 +16,18 @@ var ErrInvalidInput = errors.New("输入不合法")
 
 var accountPattern = regexp.MustCompile(`^[a-z0-9_]{3,32}$`)
 
+// 接口
 type UserRepository interface {
 	Create(ctx context.Context, user *model.User) error
+	FindByAccount(ctx context.Context, account string) (*model.User, error)
+	FindByID(ctx context.Context, id uint64) (*model.User, error)
 }
 
 type UserService struct {
 	users UserRepository
 }
 
+// 构造注入
 func NewUserService(users UserRepository) *UserService {
 	return &UserService{users: users}
 }

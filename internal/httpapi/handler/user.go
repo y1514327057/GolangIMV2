@@ -10,16 +10,27 @@ import (
 
 	"golangim/internal/model"
 	"golangim/internal/service"
+	"golangim/internal/token"
 
 	"github.com/gin-gonic/gin"
 )
 
 type UserHandler struct {
-	users *service.UserService
+	users        *service.UserService
+	tokens       *token.Manager
+	cookieSecure bool
 }
 
-func NewUserHandler(users *service.UserService) *UserHandler {
-	return &UserHandler{users: users}
+func NewUserHandler(
+	users *service.UserService,
+	tokens *token.Manager,
+	cookieSecure bool,
+) *UserHandler {
+	return &UserHandler{
+		users:        users,
+		tokens:       tokens,
+		cookieSecure: cookieSecure,
+	}
 }
 
 type registerRequest struct {

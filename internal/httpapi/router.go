@@ -9,14 +9,19 @@ import (
 type Handlers struct {
 	Users *handler.UserHandler
 }
+type Middlewares struct {
+	CheckOrigin gin.HandlerFunc
+	RequireAuth gin.HandlerFunc
+}
 
-func NewRouter(h Handlers) *gin.Engine {
+func NewRouter(h Handlers, m Middlewares) *gin.Engine {
 	router := gin.Default()
 
 	router.GET("/healthz", handler.Health)
 
 	api := router.Group("/api")
-	registerUserRoutes(api, h.Users)
+	api.Use(m.CheckOrigin)
+	registerUserRoutes(api, h.Users, m.RequireAuth)
 
 	return router
 }

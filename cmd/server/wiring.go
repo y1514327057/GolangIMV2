@@ -1,15 +1,28 @@
 package main
 
 import (
+	"golangim/internal/config"
 	"golangim/internal/httpapi"
+	"golangim/internal/httpapi/middleware"
+	"golangim/internal/token"
 
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
 )
 
 // 汇总各模块，创建路由。
-func buildRouter(db *gorm.DB) *gin.Engine {
-	return httpapi.NewRouter(httpapi.Handlers{
-		Users: buildUserHandler(db),
-	})
+func buildRouter(
+	db *gorm.DB,
+	tokens *token.Manager,
+	cfg config.Config,
+) *gin.Engine {
+	return httpapi.NewRouter(
+		httpapi.Handlers{
+			Users: buildUserHandler(db, tokens, cfg.CookieSecure),
+		},
+		httpapi.Middlewares{
+			CheckOrigin: middleware.CheckOrigin(cfg.AppOrigin),
+			RequireAuth: middleware.RequireAuth(tokens),
+		},
+	)
 }

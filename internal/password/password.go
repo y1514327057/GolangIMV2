@@ -11,3 +11,6 @@ func Hash(plain string) (string, error) {
 		KeyLength:   32,
 	})
 }
+func Verify(plain, encoded string) (bool, error) {
+	return argon2id.ComparePasswordAndHash(plain, encoded)
+}

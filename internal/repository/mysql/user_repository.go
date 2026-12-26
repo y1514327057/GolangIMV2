@@ -58,3 +58,20 @@ func (r *UserRepository) FindByAccount(
 
 	return &user, nil
 }
+
+func (r *UserRepository) FindByID(
+	ctx context.Context,
+	id uint64,
+) (*model.User, error) {
+	var user model.User
+
+	err := r.db.WithContext(ctx).First(&user, id).Error
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, fmt.Errorf("查询用户: %w", err)
+	}
+	// 会发生逃逸，go编译器做的
+	return &user, nil
+}

@@ -4,6 +4,7 @@ import (
 	"context"
 	"golangim/internal/config"
 	"golangim/internal/database"
+	"golangim/internal/token"
 	"log"
 	"time"
 )
@@ -16,6 +17,10 @@ func main() {
 
 func run() error {
 	cfg, err := config.Load()
+	if err != nil {
+		return err
+	}
+	tokens, err := token.NewManager(cfg.JWTSecret, 2*time.Hour)
 	if err != nil {
 		return err
 	}
@@ -39,7 +44,6 @@ func run() error {
 
 	log.Println("MySQL connected")
 	//
-
-	router := buildRouter(db)
+	router := buildRouter(db, tokens, cfg)
 	return router.Run("0.0.0.0:8080")
 }
