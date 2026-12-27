@@ -7,7 +7,8 @@ import (
 )
 
 type Handlers struct {
-	Users *handler.UserHandler
+	Users     *handler.UserHandler
+	WebSocket *handler.WebSocketHandler
 }
 type Middlewares struct {
 	CheckOrigin gin.HandlerFunc
@@ -22,6 +23,6 @@ func NewRouter(h Handlers, m Middlewares) *gin.Engine {
 	api := router.Group("/api")
 	api.Use(m.CheckOrigin)
 	registerUserRoutes(api, h.Users, m.RequireAuth)
-
+	registerWebSocketRoutes(api, h.WebSocket, m.RequireAuth)
 	return router
 }
