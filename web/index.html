@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Go IM</title>
+  <style>
+    body {
+      max-width: 420px;
+      margin: 80px auto;
+      padding: 0 20px;
+      font-family: sans-serif;
+    }
+
+    label {
+      display: block;
+      margin: 16px 0;
+    }
+
+    input {
+      display: block;
+      box-sizing: border-box;
+      width: 100%;
+      margin-top: 6px;
+      padding: 10px;
+    }
+
+    button {
+      padding: 10px 24px;
+      cursor: pointer;
+    }
+
+    #message {
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+  <h1>Go IM</h1>
+
+  <form id="login-form" hidden>
+    <label>
+      账号
+      <input
+        id="account"
+        name="account"
+        autocomplete="username"
+        required
+      >
+    </label>
+
+    <label>
+      密码
+      <input
+        id="password"
+        name="password"
+        type="password"
+        autocomplete="current-password"
+        required
+      >
+    </label>
+
+    <button id="login-button" type="submit">登录</button>
+  </form>
+
+  <section id="user-panel" hidden>
+    <h2>当前用户</h2>
+    <p id="user-info"></p>
+  </section>
+
+  <p id="message" role="status">正在检查登录状态……</p>
+
+  <script>
+    const form = document.getElementById("login-form");
+    const account = document.getElementById("account");
+    const password = document.getElementById("password");
+    const button = document.getElementById("login-button");
+    const panel = document.getElementById("user-panel");
+    const userInfo = document.getElementById("user-info");
+    const message = document.getElementById("message");
+
+    async function request(path, options = {}) {
+      const response = await fetch(path, {
+        credentials: "same-origin",
+        ...options
+      });
+
+      const data = await response.json();
+      return { response, data };
+    }
+
+    function showLogin(text) {
+      form.hidden = false;
+      panel.hidden = true;
+      message.textContent = text;
+    }
+
+    function showUser(user) {
+      form.hidden = true;
+      panel.hidden = false;
+
+      userInfo.textContent =
+        `${user.nickname}（账号：${user.account}，ID：${user.id}）`;
+
+      password.value = "";
+      message.textContent = "已登录，可以刷新页面验证登录状态。";
+    }
+
+    async function restoreSession() {
+      try {
+        const { response, data } =
+          await request("/api/users/me");
+
+        if (response.status === 401) {
+          showLogin("请登录。");
+          return;
+        }
+
+        if (!response.ok) {
+          throw new Error(data.error || "获取当前用户失败");
+        }
+
+        showUser(data);
+      } catch (error) {
+        showLogin(`检查登录状态失败：${error.message}`);
+      }
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      button.disabled = true;
+      message.textContent = "正在登录……";
+
+      try {
+        const { response, data } = await request(
+          "/api/users/login",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              account: account.value,
+              password: password.value
+            })
+          }
+        );
+
+        if (!response.ok) {
+          throw new Error(data.error || "登录失败");
+        }
+
+        showUser(data.user);
+      } catch (error) {
+        message.textContent = `登录失败：${error.message}`;
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    restoreSession();
+  </script>
+</body>
+</html>

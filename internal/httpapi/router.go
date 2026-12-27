@@ -17,8 +17,8 @@ type Middlewares struct {
 func NewRouter(h Handlers, m Middlewares) *gin.Engine {
 	router := gin.Default()
 
+	router.GET("/", handler.Home)
 	router.GET("/healthz", handler.Health)
-
 	api := router.Group("/api")
 	api.Use(m.CheckOrigin)
 	registerUserRoutes(api, h.Users, m.RequireAuth)
