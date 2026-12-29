@@ -1,52 +1,39 @@
 package realtime
 
-import (
-	"sync"
-
-	"github.com/gorilla/websocket"
-)
+import "sync"
 
 type Manager struct {
 	mu          sync.Mutex
-	connections map[uint64]*websocket.Conn
+	connections map[uint64]*Client
 }
-//构造函数
+
 func NewManager() *Manager {
 	return &Manager{
-		connections: make(map[uint64]*websocket.Conn),
+		connections: make(map[uint64]*Client),
 	}
 }
 
-// Register 登记连接；该账号已有连接时返回 false。
-func (m *Manager) Register(
-	userID uint64,
-	conn *websocket.Conn,
-) bool {
+func (m *Manager) Register(client *Client) bool {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 
-	if _, exists := m.connections[userID]; exists {
+	if _, exists := m.connections[client.userID]; exists {
 		return false
 	}
 
-	m.connections[userID] = conn
+	m.connections[client.userID] = client
 	return true
 }
 
-// Unregister 移除指定连接。
-func (m *Manager) Unregister(
-	userID uint64,
-	conn *websocket.Conn,
-) {
+func (m *Manager) Unregister(client *Client) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 
-	if m.connections[userID] == conn {
-		delete(m.connections, userID)
+	if m.connections[client.userID] == client {
+		delete(m.connections, client.userID)
 	}
 }
 
-// Count 返回已登记的连接数。
 func (m *Manager) Count() int {
 	m.mu.Lock()
 	defer m.mu.Unlock()

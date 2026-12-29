@@ -52,9 +52,10 @@ func (h *WebSocketHandler) Connect(c *gin.Context) {
 	// 	slog.Info("WebSocket 已断开", "user_id", userID)
 	// }()
 	// 当前函数退出时，关闭本次建立的连接。
-	defer conn.Close()
+	client := realtime.NewClient(userID, conn)
+	defer client.Close()
 	// 尝试登记连接。
-	if !h.connections.Register(userID, conn) {
+	if !h.connections.Register(client) {
 		_ = conn.WriteControl(
 			websocket.CloseMessage,
 			websocket.FormatCloseMessage(
@@ -73,7 +74,7 @@ func (h *WebSocketHandler) Connect(c *gin.Context) {
 
 	// 登记成功后，函数退出时还需要清理登记表。
 	defer func() {
-		h.connections.Unregister(userID, conn)
+		h.connections.Unregister(client)
 
 		slog.Info(
 			"WebSocket 已移除",
@@ -81,6 +82,7 @@ func (h *WebSocketHandler) Connect(c *gin.Context) {
 			"online", h.connections.Count(),
 		)
 	}()
+	go client.WriteLoop()
 	// 限制单条消息最多 4 KiB。
 	conn.SetReadLimit(4 * 1024)
 
@@ -118,22 +120,10 @@ func (h *WebSocketHandler) Connect(c *gin.Context) {
 			)
 			return
 		}
-
-		if err := conn.SetWriteDeadline(
-			time.Now().Add(5 * time.Second),
-		); err != nil {
-			return
-		}
-
-		// 把收到的消息原样发回去
-		if err := conn.WriteMessage(
-			websocket.TextMessage,
-			payload,
-		); err != nil {
-			slog.Debug(
-				"WebSocket 写入失败",
+		if !client.Send(payload) {
+			slog.Warn(
+				"WebSocket 无法入队，结束连接",
 				"user_id", userID,
-				"error", err,
 			)
 			return
 		}
