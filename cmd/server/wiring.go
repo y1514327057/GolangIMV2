@@ -3,7 +3,6 @@ package main
 import (
 	"golangim/internal/config"
 	"golangim/internal/httpapi"
-	"golangim/internal/httpapi/handler"
 	"golangim/internal/httpapi/middleware"
 	"golangim/internal/token"
 
@@ -17,10 +16,11 @@ func buildRouter(
 	tokens *token.Manager,
 	cfg config.Config,
 ) *gin.Engine {
+	//分别创建自己路由
 	return httpapi.NewRouter(
 		httpapi.Handlers{
 			Users:     buildUserHandler(db, tokens, cfg.CookieSecure),
-			WebSocket: handler.NewWebSocketHandler(cfg.AppOrigin),
+			WebSocket: buildWebSocketHandler(cfg.AppOrigin),
 		},
 		httpapi.Middlewares{
 			CheckOrigin: middleware.CheckOrigin(cfg.AppOrigin),

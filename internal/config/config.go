@@ -12,7 +12,7 @@ type Config struct {
 	AppOrigin    string
 	CookieSecure bool
 }
-
+//配置加载
 func Load() (Config, error) {
 	cfg := Config{
 		MySQLDSN:  os.Getenv("MYSQL_DSN"),

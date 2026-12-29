@@ -38,7 +38,7 @@ func (r *UserRepository) Create(
 	return fmt.Errorf("创建用户: %w", err)
 }
 
-// 根据账号找用户
+// 根据账号名找用户
 func (r *UserRepository) FindByAccount(
 	ctx context.Context,
 	account string,

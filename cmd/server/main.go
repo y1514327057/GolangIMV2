@@ -20,6 +20,7 @@ func run() error {
 	if err != nil {
 		return err
 	}
+	//JWT配置
 	tokens, err := token.NewManager(cfg.JWTSecret, 2*time.Hour)
 	if err != nil {
 		return err
@@ -43,7 +44,9 @@ func run() error {
 	defer sqlDB.Close()
 
 	log.Println("MySQL connected")
-	//
+
+	//构建总路由
 	router := buildRouter(db, tokens, cfg)
+	//端口
 	return router.Run("0.0.0.0:8080")
 }
